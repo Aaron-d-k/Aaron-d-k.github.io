@@ -1,4 +1,4 @@
-baseURL: https://Aaron-d-k.github.io/
+baseURL: https://aaron-d-k.github.io/
 title: Chaotic Emergence
 languageCode: en-IN
 theme: hugo-flex
@@ -57,7 +57,7 @@ menu:
     - name: About
       pageRef: /about
       weight: 1
-    - name: Posts
+    - name: Blog
       pageRef: /post
       weight: 2
     - name: Tags

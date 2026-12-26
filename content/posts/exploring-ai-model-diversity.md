@@ -2,7 +2,7 @@
 title: 'Exploring AI Model Diversity'
 date: 2026-03-05T01:47:23+05:30
 draft: false
-tags: ['All', 'AI', 'Cellular Automata']
+tags: ['All', 'AI', 'Cellular Automata', 'Technical']
 ---
 
 > <span style="color: grey;">Exploring the properties of the different types of models you can get from training.</span>

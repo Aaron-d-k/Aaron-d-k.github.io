@@ -17,8 +17,8 @@ params:
   noClasses: &nc false  # Set to true to use inline CSS for syntax highlighting
   katex: 0.16.22        # KaTeX version / leave empty to use the latest version
   headingoffset: 0      # Change heading levels when rendering markdown
-  linkicons: false      # Set to hover or true to add a link icon to headings
-  summaries: false      # Set to true to show summaries of posts on homepage
+  linkicons: true      # Set to hover or true to add a link icon to headings
+  summaries: true      # Set to true to show summaries of posts on homepage
   schema: false         # Set to true to add Schema.org metadata
   opengraph: false      # Set to true to add Open Graph metadata
   twittercards: false   # Set to true to add Twitter Cards metadata

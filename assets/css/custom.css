@@ -2,3 +2,7 @@
     background-size: cover;
     background-image: url("/output-gy.png");
 }
+
+body {
+    background-color: black;
+}

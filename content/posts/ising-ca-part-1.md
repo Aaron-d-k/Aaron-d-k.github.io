@@ -2,7 +2,7 @@
 title: 'The Ising Model and CA, Part I: Thermodynamics in CA'
 date: 2025-09-23T00:07:56+05:30
 draft: false
-tags: ['All', 'Cellular Automata']
+tags: ['All', 'Cellular Automata', 'Technical']
 ---
 
 > <span style="color: gray;">Can thermodynamics be applied to a cellular automaton? Can we use it to create a cellular automaton that reproduces the Ising model phase transition?</span>

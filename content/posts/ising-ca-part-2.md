@@ -2,7 +2,7 @@
 title: 'The Ising Model and CA, Part II: The Ising CA'
 date: 2025-10-21T15:56:05+05:30
 draft: false
-tags: ['All', 'Cellular Automata']
+tags: ['All', 'Cellular Automata', 'Technical']
 ---
 
 > <span style="color: gray;">What is the Ising model CA? How would you attach it to a heat bath?</span>

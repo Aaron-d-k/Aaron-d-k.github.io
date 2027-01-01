@@ -1,7 +1,7 @@
 +++
 title = 'Rendering a planet-Sized Mandelbulb fractal'
 date = 2027-01-01T15:03:02+05:30
-draft = true
+draft = false
 tags = [ "All", "Fractals", "Technical"]
 layout = 'blog-post'
 subtitle = 'First published on <a href="https://pclub.in">pclub.in</a>'
@@ -146,9 +146,11 @@ So, well, technically I lied; this game is not set on a fractal. It is instead s
 
 The idea of games set on fractal surfaces isn't new; a popular one is CodeParade's Marble Marcher. That is more worthy of being called a game set on a fractal, because the detailing on the surface is all due to the fractal. They use a different fractal called the KIFS, which is actually much better behaved and easier to compute in most respects. But these are closer to Julia than Mandelbrot sets, so they tend to look much more repetitive at all scales. And turning it into a Mandelbrot-like fractal gets you very close to the Mandelbox. And bending it into a spherical shape without local distortion is hard.
 
+If you want to try out a game using these rendering techniques for yourself, you can try installing it here!
+
+<iframe frameborder="0" src="https://itch.io/embed/5634801?bg_color=ede6d3&amp;fg_color=222222&amp;link_color=fa5c5c&amp;border_color=c07a03" width="552" height="167"><a href="https://quasiconformist.itch.io/mandelearth">Mandelearth by quasiconformist</a></iframe>
 
 </br></br></br></br>
-
 
 ## Appendix A: On the Mandelbulb
 

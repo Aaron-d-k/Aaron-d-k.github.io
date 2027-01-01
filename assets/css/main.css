@@ -37,7 +37,10 @@ body {
     border: 0.1rem solid goldenrod;
     border-radius: 2px;
     padding: 0ch 5ch;
-    font-family: sans-serif;
+    
+    font-family: "Roboto", sans-serif;
+    font-weight: 350;
+    font-style: normal;
 }
 
 footer

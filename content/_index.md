@@ -23,4 +23,4 @@ Very unpolished, it allows you to explore a very small set of quadratic fractals
 
 ## AI Usage
 
-All of the posts on this website, unless explicitly mentioned, are written by hand.
+All the words on this website, unless explicitly mentioned, have been written by me.

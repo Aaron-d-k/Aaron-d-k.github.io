@@ -1,5 +1,5 @@
 +++
-title = 'Rendering a planet-Sized Mandelbulb fractal'
+title = 'Rendering a planet-sized Mandelbulb fractal'
 date = 2027-01-01T15:03:02+05:30
 draft = false
 tags = [ "All", "Fractals", "Technical"]
@@ -31,7 +31,7 @@ So if we do go this route, we have to first choose a 3D fractal. One surprising 
 A bit of background is that the Mandelbulb is a contender for the 3D Mandelbrot, so understanding the latter will be helpful to understand this one. But the basic idea is to take a certain formula 
 $$f(p) = pow(p)+c$$ 
 
-and to classify a point \(c\) as within or outside the set depending on whether repeatedly applying \(f\) to the origin leads to the iterates escaping to infinity. Here,\(pow\) stands for converting the point to spherical coordinates, multiplying the angles\(\theta\) and\(\phi\) by\(n\), and setting\(r'=r^n\)
+and to classify a point  \(c\) as within or outside the set depending on whether repeatedly applying  \(f\) to the origin leads to the iterates escaping to infinity. Here,  \(pow\) stands for converting the point to spherical coordinates, multiplying the angles  \(\theta\) and  \(\phi\) by  \(n\), and setting  \(r'=r^n\)
 
 So then the question arises: how would one ever render such a thing? Let alone in real time?
 
@@ -41,7 +41,7 @@ This forces us to try another approach. The usual approach used for fractals is 
 ![raymarching_diagram](/images/B1UH49xg7e.webp)
 <div style="text-align: center; color: #BBBBBB; font-style: italic;">A ray emitted from the player that has been marched 4 steps</div></br>
 
-How exactly do we calculate the distance to our fractal? The formula for the Mandelbulb is a bit ad hoc and weird, but the idea is to not only keep track of our point on iteration, but also\(dr\). Then you can use this to approximate the distance. This is actually quite a bad approximation in many places, and relies on simply assuming the iteration behaves like the complex numbers (it doesn’t), but we shall ignore these issues for now. Some comments on the math behind it are in [Appendix A](#appendix-a-on-the-mandelbulb).
+How exactly do we calculate the distance to our fractal? The formula for the Mandelbulb is a bit ad hoc and weird, but the idea is to not only keep track of our point on iteration, but also \(dr\). Then you can use this to approximate the distance. This is actually quite a bad approximation in many places, and relies on simply assuming the iteration behaves like the complex numbers (it doesn’t), but we shall ignore these issues for now. Some comments on the math behind it are in [Appendix A](#appendix-a-on-the-mandelbulb).
 
 So to create our awesome planet, just take the Mandelbulb SDF, blend a sphere SDF so that there is a flat surface and voila! You get a nice planet!
 
@@ -57,30 +57,30 @@ The answer is floating-point precision. Usually we can ignore the fact that numb
 >**What is FP32?**
 >![bits](https://upload.wikimedia.org/wikipedia/commons/d/d2/Float_example.svg)
 > <div style="text-align: center; color: #666666; font-size: 0.8em">Bit representation of FP32, By <a href="https://en.wikipedia.org/wiki/User:Fresheneesz" title="en:User:Fresheneesz">Fresheneesz</a>, CC BY-SA 3.0</div>
-> FP32 (or f32) is the binary representation of scientific notation (but in base 2), where the mantissa is the actual digits of data, and the exponent is the power of two. This is a gross oversimplification, though: there is a lot of weird stuff like the elided mantissa bit, NaNs, signed zeroes, sub-normals and AAAAAAAAAHHH. Any person who tries to fully understand floating-point numbers eventually goes insane.
+> FP32 (or f32) is the binary representation of scientific notation (but in base 2), where the mantissa is the actual digits of data, and the exponent is the power of two. This is a gross oversimplification, though: there is a lot of weird stuff like the elided mantissa bit, NaNs, signed zeroes, sub-normals etc etc. Any person who tries to fully understand floating-point numbers eventually goes insane.
 
-Doing some back-of-the-envelope maths, at the 4000 km surface, the distance between two adjacent float representations is around \(2^{-23} \times 4000 \text{km} \approx 48 \text{cm}\). This is definitely not enough precision.
+Doing some back-of-the-envelope maths, at the 4000 km surface, the distance between two adjacent float representations is around  \(2^{-23} \times 4000 \text{km} \approx 48 \text{cm}\). This is definitely not enough precision.
 
-Can’t we simply use higher precision? Nope. To understand why, one important thing to note is that all of our performance-critical rendering code runs on the GPU. For this, we write small shader programs that run in parallel across every pixel in the image. One important detail is that the GPU is optimised to run computations in fp32 (Actually, now in the age of AI, a lot of it is actually optimised to run in fp16, and now other ‘barely even a real’ formats like fp8 🤢 and bf16 are what is used). This means fp32 is usually a bit slower than fp16, and almost 10-100x faster than doubles (fp64). So using 64-bit floats in the shader is simply out of the question unless you have a P100 or something. So we are stuck.
+Can’t we simply use higher precision? Nope. To understand why, one important thing to note is that all of our performance-critical rendering code runs on the GPU. For this, we write small shader programs that run in parallel across every pixel in the image. One important detail is that the GPU is optimised to run computations in fp32 (Actually, now in the age of AI, a lot of it is actually optimised to run in fp16, and now other ‘barely even a real’ formats like fp8 🤢 and bf16 are what is used). This means fp32 is usually a bit slower than fp16, and almost **10-100x** faster than doubles (fp64). So using 64-bit floats in the shader is simply out of the question unless you have a P100 or something. So we are stuck.
 
 ## Perturbation theory
 
-In order to actually solve this issue, there are two ideas we need. Both of them depend on a very crucial insight: The smaller your number is, the smaller fp32’s smallest increment near it is! So the smallest possible float is MUCH, much smaller than the distance between 1.0 and the float after 1.0.
+In order to actually solve this issue, there are two ideas we need. Both of them depend on a very crucial insight: The *smaller* your number is, the *smaller* fp32’s smallest increment near it is! So the smallest possible float is MUCH, much smaller than the distance between 1.0 and the float after 1.0.
 
 ![float_spacing_vs_magnitude-2](/images/H1vKMlWgXe.webp)
 <div style="text-align: center; color: #BBBBBB; font-size: 0.8em">Density of numbers representable as floats, By Joeleoj123 - Own work, CC BY-SA 4.0</div>
 
-The first thing we will need is an idea that has been adopted by most video games that are set in a big world. The idea is to consider the player as the origin of the coordinate system when rendering the world, rather than some fixed point. This means that, when the shader processes nearby points, all its computations will involve these relatively smaller numbers dependent on the distance from the point to our player, without ever having to transform anything to world coordinates where the numbers lose precision. This means nearby points will have high enough precision to look good, and for faraway points, the small errors due to fp32 precision won’t be visible anyway. This is quite easy to do and works very well, but unfortunately, it is not enough in our case. The formula we use to calculate the SDF explicitly needs the global coordinate, so our shader is forced to compute it and lose precision.
+The first thing we will need is an idea that has been adopted by most video games that are set in a big world. The idea is to consider the player as the origin of the coordinate system when rendering the world, rather than some fixed point. This means that, when the shader processes nearby points, all its computations will involve these relatively smaller numbers dependent on the distance from the point to our player, *without* ever having to transform anything to world coordinates where the numbers lose precision. This means nearby points will have high enough precision to look good, and for faraway points, the small errors due to fp32 precision won’t be visible anyway. This is quite easy to do and works very well, but unfortunately, it is not enough in our case. The formula we use to calculate the SDF explicitly needs the global coordinate, so our shader is forced to compute it and lose precision.
 
-To solve this, we will have to use a certain well-known technique called perturbation theory. This is heavily used in creating 2D deep fractal zooms and allows one to zoom arbitrarily deep, like even a\(10^{1000}\) zoom. The big-picture idea is quite simple and elegant: instead of iterating every point, we first compute a single high-precision ‘reference orbit’ from some point in our view. Then, for every pixel, instead of computing the full orbit in high precision, we store the delta of each stage in f32. Because this delta is usually small, our absolute error is much lower.
+To solve this, we will have to use a certain well-known technique called *perturbation theory*. This is heavily used in creating 2D deep fractal zooms and allows one to zoom arbitrarily deep, like even a \(10^{1000}\) zoom. The big-picture idea is quite simple and elegant: instead of iterating every point, we first compute a single high-precision ‘reference orbit’ from some point in our view. Then, for every pixel, instead of computing the full orbit in high precision, we store the delta of each stage in f32. Because this delta is usually small, our absolute error is much lower.
   
-To actually understand this, let us take an illustrative example. Assume the function we want to iterate is\(f(x)=x^2-1\).
+To actually understand this, let us take an illustrative example. Assume the function we want to iterate is \(f(x)=x^2-1\).
 $$ f(x+\delta x)=(x+\delta x)^2-1 = f(x) +2x\delta x + (\delta x)^2$$
 Hence, 
 $$ \delta f(x)=2x\delta x + (\delta x)^2$$
 
-So, as long as we have the value of the iterates of\(x\), we are able to calculate further iterates of\(\delta x\) without ever having to worry about losing precision by storing\((x+\delta x)\).
-You might worry that since we cannot store\(x\) exactly using f32, the entire calculation will face catastrophic errors. But, if you actually look carefully into the above formula, the absolute error in x does not actually grow, but instead shrinks due to the multiplication by\(\delta x\). 
+So, as long as we have the value of the iterates of \(x\), we are able to calculate further iterates of \(\delta x\) without ever having to worry about losing precision by storing \((x+\delta x)\).
+You might worry that since we cannot store \(x\) exactly using f32, the entire calculation will face catastrophic errors. But, if you actually look carefully into the above formula, the absolute error in x does not actually grow, but instead shrinks due to the multiplication by \(\delta x\). 
 
 A more detailed mathematical treatment is in [Appendix C](#appendix-c-on-error-analysis).
 
@@ -89,7 +89,7 @@ With this example, you would've got the basic idea of perturbation. In order to 
 $$\sin(x + \delta x) = \sin x \cos \delta x + \cos x \sin \delta x = \sin x \left ( 1- 2\sin^2 \frac{\delta x}{2} \right )+ \cos x \sin \delta x$$
 
 $$\implies \delta(\sin x) =\sin(x + \delta x)-\sin(x) = \cos x \sin \delta x - \sin x \cdot 2\sin^2 \frac{\delta x}{2}$$
-A similar derivation using trig identities can also be done for\(\arctan(x+\delta x)\) and all the other trigonometric functions. 
+A similar derivation using trig identities can also be done for \(\arctan(x+\delta x)\) and all the other trigonometric functions. 
   
 Now, to derive the full perturbed Mandelbulb equations, we simply use these derived formulae to push the delta inward. This gives us a proper way to iterate deltas without losing precision and turning into a blocky mess, as long as we have the reference orbit values. We simply pass the reference orbit position and a few other intermediate values computed on the CPU using double precision and converted to f32 as a uniform buffer (a uniform buffer is a relatively small area of memory on the GPU that every thread will have fast access to) and pass the screen location into the compute shader, which computes the perturbed orbit.
 
@@ -113,7 +113,7 @@ The simpler way which I chose is to simply rasterise them the usual way and rend
 
 After some finagling to load textures from files, this works. But then, as of now, unlike the landscape, the objects don't seem to cast any shadows at all. This should make sense given that our shadow algorithm is simply marching towards the sun till you hit something or escape and noting how much clearance you had. Now, how do we incorporate asset shadows into this? 
 
-The solution is to use the traditional method called shadow mapping. In this technique, one has to do two separate render passes. The first is a render pass from the perspective of the light source, to figure out what all is visible to it. The results of it are stored in a texture. The main render pass then samples this texture to figure out which areas are shadowed and which aren't. This can be adapted to our world by giving each asset its own shadow map, which the main lighting algorithm samples in addition to doing the shadow march to see if it is in shadow.
+The solution is to use the traditional method called *shadow mapping*. In this technique, one has to do two separate render passes. The first is a render pass from the perspective of the light source, to figure out what all is visible to it. The results of it are stored in a texture. The main render pass then samples this texture to figure out which areas are shadowed and which aren't. This can be adapted to our world by giving each asset its own shadow map, which the main lighting algorithm samples in addition to doing the shadow march to see if it is in shadow.
 
 ![raster_assets_with_shadows](/images/H1lvH4clxmx.webp)
 <div style="text-align: center; color: #BBBBBB; font-style: italic;">Raster entities here cast a shadow onto the terrain</div></br>
@@ -161,12 +161,12 @@ The prettiest fractal in 2D, and the sort of thing I would hope to get in a proj
 
 So, why does the Mandelbrot set look so good? The answer lies in a very interesting property shared by all complex analytic functions: they are conformal. As a refresher, this means that all the angles are preserved under the transformation. The usual example is something like the Mercator projection, which preserves shapes but not relative sizes.
 
-This may not be immediately intuitive, so another way to think about it is in terms of the 2D derivative. If you take some small neighbourhood of a point and transform it by some differentiable mapping, in general the nearby points behave like they have undergone some linear transformation. And we represent linear transformations by matrices, here called the Jacobian matrix. In this view, a conformal map is one where the Jacobian at every point is simply the composition of a uniform stretching and rotation. Intuitively, the amount of stretching in any direction around a point in a conformal map is equal.
+This may not be immediately intuitive, so another way to think about it is in terms of the 2D derivative. If you take some small neighbourhood of a point and transform it by some differentiable mapping, in general the nearby points behave like they have undergone some linear transformation. And we represent linear transformations by matrices, here called the [Jacobian matrix](https://en.wikipedia.org/wiki/Jacobian_matrix_and_determinant). In this view, a conformal map is one where the Jacobian at every point is simply the composition of a uniform stretching and rotation. Intuitively, the amount of stretching in any direction around a point in a conformal map is equal.
 
 When this fails, what happens is the accumulation of this unequal stretch on repeated iterations, and whatever features are of interest get extremely stretched in one direction, giving a 'taffy'-like look. This should explain why both the previous fractals look terrible.
 
 So, all we have to do to create the 3D Mandelbrot is to just find a conformal map in 3D! Unfortunately, here we hit an insurmountable roadblock -
-> **Liouville's theorem**&emsp; All conformal maps in\(d\ge 3\) are Möbius transforms, i.e. simply combinations of sphere inversions, rotations, scalings, and reflections.
+> **Liouville's theorem**&emsp; All conformal maps in \(d\ge 3\) are Möbius transforms, i.e. simply combinations of sphere inversions, rotations, scalings, and reflections.
 
 And the sad thing is that the composition of two Möbius transformations is also another boring Möbius transformation, and every Möbius transformation can be uniquely determined by 4 points, so it is impossible to create an interesting 3D fractal. To actually get something interesting, we will have to sacrifice this elegance and conformality in some way.
 
@@ -174,14 +174,14 @@ There are two famous attempts I am going to describe here. The first is the Mand
 
 The other attempt is the star of this appendix, the Mandelbulb. Here we look at what made the power operator in the complex numbers conformal. The angular stretch due to the angle multiplication exactly matches the radial stretch due to the power, leading to a conformal map. What if we try this in 3D? Why not simply convert to spherical coordinates and multiply both angles by the same factor as the power?
 
-This actually works out pretty well near the x-y plane. But issues arise as you get closer to the z-axis, where stretching due to\(\phi\) begins to interact with stretching due to\(\theta\), leading to a very badly behaved z-axis. So the map is mostly conformal as long as you avoid the centre!
+This actually works out pretty well near the x-y plane. But issues arise as you get closer to the z-axis, where stretching due to \(\phi\) begins to interact with stretching due to \(\theta\), leading to a very badly behaved z-axis. So the map is mostly conformal as long as you avoid the centre!
 
 This is extremely theoretically ugly compared to the Mandelbrot set. There is no principled reason it should work, yet it somewhat does. The distance estimate here is derived similarly to that of the usual Mandelbrot set, but unlike the Mandelbrot set, where we have the help of elegant complex analysis theorems like the Koebe quarter theorem, here we just have to go on vibes. So really there is no reason the SDF function has to work at all, and practically it doesn't work either. There are a lot of areas in the set which still appear glitchy because of this. The SDF does not give a valid estimate, and the ray punches through walls.
 
 ![bad_distance_estimate_glitches](/images/BJeDrNqxgXg.webp)
 <div style="text-align: center; color: #BBBBBB; font-style: italic;">Examples of artefacts caused by the distance estimator giving the wrong values</div></br>
 
-Other issues include the breakdown of behaviour at the pole. This is reminiscent of what people in robotics call 'gimbal locking'. Near the poles, a small change in the vector can create a large change in\(\theta\). This is visible on the fractal as sharp points with glitchy artefacts, as here the conformality breaks down very badly too. This also creates large taffy-like structures where the stretching due to the failure of conformality has accumulated over several iterations.
+Other issues include the breakdown of behaviour at the pole. This is reminiscent of what people in robotics call 'gimbal locking'. Near the poles, a small change in the vector can create a large change in \(\theta\). This is visible on the fractal as sharp points with glitchy artefacts, as here the conformality breaks down very badly too. This also creates large taffy-like structures where the stretching due to the failure of conformality has accumulated over several iterations.
 
 Another issue is strange attractors. These are a different type of fractal, and are formed by a certain mixture of stretching and squeezing that leads to points wandering around a fractal region. These can only appear when conformality breaks down. The issue with these is that it is very, very hard to distinguish a slowly draining chaotic region from a truly chaotic region. This leads to large chunks of the fractal needing thousands of iterations to properly resolve, and the boundary between inside and outside becoming much blurrier and affected by things like accumulating errors. The Mandelbulb has a lot of chaotic regions, and these are usually in the deep crevices of the fractal. These are especially troublesome when we zoom deep into the fractal as in our game. I've put some of the more interesting results in [Nerd Snipe A](#nerd-snipe-a-on-mandelbulb-behaviour)
 
@@ -200,30 +200,30 @@ Even so, often the renderer gets too slow for real time. To be able to still rem
 To improve the resolution and smooth out artefacts even further, we use temporal anti-aliasing. This works by using a jittered ray for faraway terrain and then blending it with past samples to get a smoother look.
 
 ## Appendix C: On error analysis
-There is a curious theorem called the [shadowing lemma](https://en.wikipedia.org/wiki/Shadowing_lemma). To understand what it says, note that the orbit of some point, if iterated with some error, will obviously not be exact. Floating-point numbers introduce around\(\approx 2^{-24}\) error per step, and if each step stretches by 4x, the errors will completely overtake the real signal in 12 iterations. This is clearly pretty bad for drawing any image of a fractal if it requires any nontrivial number of iterations. (For example, the earlier mandelbrot image used floats and thousands of iterations!)
+There is a curious theorem called the [shadowing lemma](https://en.wikipedia.org/wiki/Shadowing_lemma). To understand what it says, note that the orbit of some point, if iterated with some error, will obviously not be exact. Floating-point numbers introduce around \(\approx 2^{-24}\) error per step, and if each step stretches by 4x, the errors will completely overtake the real signal in 12 iterations. This is clearly pretty bad for drawing any image of a fractal if it requires any nontrivial number of iterations. (For example, the earlier mandelbrot image used floats and thousands of iterations!)
 
 But, in many cases, it can be proven that even though you have errors introduced every iteration, there always exists some nearby point that 'shadows' the fake computed orbit, i.e. some real orbit is always close to the fake orbit!
 
 ![shadowing-lemma](/images/ryd0hP-ZXl.webp)
 
-Hence, even if the computed orbit is not really correct, it actually is correct for some nearby point. Hence the picture we plot will be a 'faithful' image even if not a correct image. This technically only holds for certain classes of maps, including conformal expanding maps and hyperbolic maps, but we shall ignore this for now. For this reason, we can mostly ignore accumulating errors per iteration and focus on added error per iteration in the analysis, so the only parameter of interest is an upper bound on\(|f_{\text{computed}}-f|\) . This directly sets the 'shadow distance' at which the shadow orbit sits, and this is what sets the maximum resolution. Because if the pixel width drops below the shadow radius, then any results you get will be nonsensical.
+Hence, even if the computed orbit is not really correct, it actually is correct for some nearby point. Hence the picture we plot will be a 'faithful' image even if not a correct image. This technically only holds for certain classes of maps, including conformal expanding maps and hyperbolic maps, but we shall ignore this for now. For this reason, we can mostly ignore accumulating errors per iteration and focus on added error per iteration in the analysis, so the only parameter of interest is an upper bound on \(\left |f_{\text{computed}}-f\right |\) . This directly sets the 'shadow distance' at which the shadow orbit sits, and this is what sets the maximum resolution. Because if the pixel width drops below the shadow radius, then any results you get will be nonsensical.
 
 
-Formally, let's look at the most general form of a function to iterate. For getting an intuition, the error introduced due to floating-point approximation can be modelled as a relative error introduced to the output of a fraction\(\epsilon=2^{-\text{mantissa}}\) .
+Formally, let's look at the most general form of a function to iterate. For getting an intuition, the error introduced due to floating-point approximation can be modelled as a relative error introduced to the output of a fraction \(\epsilon=2^{-\text{mantissa}}\) .
 
-We will assume there is a bounded region of interest\(D\) we will be iterating in. Then assume that for all\(x\in D\),\(|f'(x)|,|f(x)| \lt M\) .
+We will assume there is a bounded region of interest \(D\) we will be iterating in. Then assume that for all \(x\in D\), \(|f'(x)|,|f(x)| \lt M\) .
 
-For a computation of\(f(x)\), assuming an exact value is calculated and then rounded, the error can be bounded as:
+For a computation of \(f(x)\), assuming an exact value is calculated and then rounded, the error can be bounded as:
 
-$$|f_{\text{computed}}(x)-f(x)| \le \epsilon |f(x)| < \epsilon M$$
+$$\left |f_{\text{computed}}(x)-f(x)\right | \le \epsilon \left |f(x)\right | < \epsilon M$$
 
-Assume the function\(f(x)\) is such that it can be computed as perturbed around a point\(x_0\) (so\(f_{x_0}(\delta x)=f(x_0+\delta x)-f(x_0)\)), i.e. we can compute with error bounded as:
+Assume the function \(f(x)\) is such that it can be computed as perturbed around a point \(x_0\) (so \(f_{x_0}(\delta x)=f(x_0+\delta x)-f(x_0)\)), i.e. we can compute with error bounded as:
 
-$$|f_{x_0,\text{computed}}(\delta x)-f_{x_0}(\delta x)|\le \epsilon |f_{x_0}(\delta x)| \approx \epsilon |f'(x_0)||\delta x| < \epsilon M|\delta x|$$
+$$\left |f_{x_0,\text{computed}}(\delta x)-f_{x_0}(\delta x)\right |\le \epsilon \left |f_{x_0}(\delta x)\right | \approx \epsilon \left |f'(x_0)\right |\left |\delta x\right | < \epsilon M\left |\delta x\right |$$
 
-We see that in the latter case the error bounds are better and hence the shadow distance is much smaller. For example, in the Mandelbulb, very roughly it turns out to be\(10^7\) times smaller at nearby distances.
+We see that in the latter case the error bounds are better and hence the shadow distance is much smaller. For example, in the Mandelbulb, very roughly it turns out to be \(10^7\) times smaller at nearby distances.
 
-This mathematical treatment is admittedly quite hand-wavy (why are we using the same bound for\(f\) and\(f'\)? And what if it's in a higher dimension?), but getting proper quantitative bounds is quite hard and possibly impossible unless you add in a lot of mathematical assumptions that are false for a messy function like the Mandelbulb iteration. A rigorous analysis would have to keep track of 4 orbits at once: The computed reference orbit, the shadow reference orbit, the computed perturbed orbit and the shadow perturbed orbit, which is a lot of work. 
+This mathematical treatment is admittedly quite hand-wavy (why are we using the same bound for \(f\) and \(f'\)? And what if it's in a higher dimension?), but getting proper quantitative bounds is quite hard and possibly impossible unless you add in a lot of mathematical assumptions that are false for a messy function like the Mandelbulb iteration. A rigorous analysis would have to keep track of 4 orbits at once: The computed reference orbit, the shadow reference orbit, the computed perturbed orbit and the shadow perturbed orbit, which is a lot of work. 
 
 
 ## Nerd Snipe A: On Mandelbulb behaviour
@@ -248,7 +248,7 @@ These are tori which attract all points. On the torus, I am not completely sure,
 An idea I had was to use these as ores you had to prospect and find on the Mandelbulb planet. Especially since the more interesting behaviours tend to be rarer.  This unfortunately faces issues as the most valuable ore is kilometres deep within the crust.
 ## Nerd Snipe B: On surface colouring
 
-To colour the surface, I mapped the sphere onto a Riemann sphere (i.e.\(\mathbb{C} \cup \{\infty\}\)). Now we can use the power of complex dynamics to get interesting behaviour. 
+To colour the surface, I mapped the sphere onto a Riemann sphere (i.e. \(\mathbb{C} \cup \{\infty\}\)). Now we can use the power of complex dynamics to get interesting behaviour. 
 A quick rundown: complex dynamics says that every map divides the Riemann sphere into two parts: The Julia set (where everything is chaotic) and the Fatou set (where everything is well behaved).
 
 Using a normal polynomial map gives you a nice Julia set outline, but there are huge flat plains corresponding to the Fatou set of the map. This is because, by definition, the Julia set is the set of points where the dynamics are chaotic.

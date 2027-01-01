@@ -12,13 +12,19 @@ As a learning exercise, I trained a small model for a simple binary classificati
 The specific problem is this: Given a 128x128 board with the [ash](https://conwaylife.com/wiki/Ash) created from either [HighLife](https://en.wikipedia.org/wiki/Highlife_(cellular_automaton)) or [Conway’s Game of Life](https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life) (CGOL), the model has to figure out which one is which.
 For context, an average soup from both is given here:
 
-<img src="/images/highlife.gif" alt="highlife soup" style="display: block; margin: auto; width: 25%" /> 
 
-<div style="text-align:center; color: gray;">A HighLife soup</div>
+<div style="display: flex; gap: 5ch; justify-content: center; margin: 4ch">
+<div style="text-align:center; color: gray;">
+<img src="/images/highlife.gif" alt="highlife soup" style="display: block; margin: 1ch; width: 12.5vw" /> 
+A HighLife soup
+</div>
 
-<img src="/images/life.gif" alt="life soup" style="display: block; margin: auto; width: 25%" /> 
 
-<div style="text-align:center; color: gray;">A CGOL soup</div>
+<div style="text-align:center; color: gray;">
+<img src="/images/life.gif" alt="life soup" style="display: block; margin: 1ch; width: 12.5vw" /> 
+A CGOL soup
+</div>
+</div>
 
 Once everything settles into periodically repeating patterns (could take thousands of steps!), the leftover pattern is called ash. The main differences are the presence of ‘traffic lights’ (those sets of four alternating lines) and ‘honey farms’ (another set of four items) in CGOL and the presence of an unnamed constellation in HighLife ash. There are also differences in the frequencies of the most common patterns. A nice comparison of frequency can be found on Catagolue - [Click under root to go to a HighLife haul](https://catagolue.hatsya.com/haul/b36s23/C1), [CGOL frequency table](https://catagolue.hatsya.com/statistics#Common%20objects:~:text=Common%20objects)
 

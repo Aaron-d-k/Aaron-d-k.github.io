@@ -33,14 +33,11 @@ body {
 {
     background-color: black;
     color: whitesmoke;
-    width: 80ch;
+    width: 75ch;
     border: 0.1rem solid goldenrod;
     border-radius: 2px;
-    padding: 0ch 5ch;
-    
+    padding: 0ch 5ch;    
     font-family: "Roboto", sans-serif;
-    font-weight: 350;
-    font-style: normal;
 }
 
 footer
@@ -121,4 +118,8 @@ aside
     margin: 1ch;
     padding: 0.3rem;
     border-radius: 0.3rem;
+}
+
+math {
+  font-family: "Noto Sans Math", sans-serif;
 }

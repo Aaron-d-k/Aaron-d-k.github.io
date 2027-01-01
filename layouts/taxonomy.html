@@ -1,0 +1,18 @@
+{{ define "main" }}
+  <h1>{{ .Title }}</h1>
+  {{ .Content }}
+  <div class="termli">
+  {{ range .Pages }}
+  
+    <h2><a href="{{ .RelPermalink }}" class="termbutton">{{ .LinkTitle }}</a></h2>
+
+  {{ end }}
+  </div>
+{{ end }}
+{{ define "header" }}
+{{partial "blog-header.html" . }}
+{{ end }}
+
+{{ define "headextra" }}
+{{ partialCached "head/blog-css.html" . }}
+{{ end }}

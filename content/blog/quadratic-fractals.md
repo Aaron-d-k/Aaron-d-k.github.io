@@ -3,9 +3,9 @@ title: 'Quadratic Fractals'
 date: 2025-10-09T01:15:16+05:30
 draft: false
 tags: ['All', 'Fractals', 'Technical']
+layout: 'blog-post'
+subtitle: 'How to make pretty pictures?'
 ---
-
-> <span style="color: gray;">How to make pretty pictures?</span>
 
 I love fractals! Mostly because I think they look really pretty, but also because they show us how much detail and complexity is hidden even in the simplest math.
 

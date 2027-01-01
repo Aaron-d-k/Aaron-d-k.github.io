@@ -1,0 +1,121 @@
+.headernav
+{
+    display: flex;
+    gap: 16px;
+    justify-content: space-evenly;
+    margin-bottom: 2ch;
+}
+
+.headernavlink
+{
+    background-color: #000011;
+    color: lightcoral;
+    padding: .3em;
+    border: 0.1rem solid aliceblue;
+    min-width: 15ch;
+    text-align: center;
+    text-decoration: none;
+}
+
+.headernavlink:hover {
+    color: white;
+    background-color: #333333;
+}
+
+body {
+    background-color: black;
+    justify-content: center;
+    display: flex;
+    background-image: url("bg.webp");
+}
+
+.contentbody
+{
+    background-color: black;
+    color: whitesmoke;
+    width: 80ch;
+    border: 0.1rem solid goldenrod;
+    border-radius: 2px;
+    padding: 0ch 5ch;
+    font-family: sans-serif;
+}
+
+footer
+{
+    padding: 0.1rem;
+    margin: 0.5rem;
+    color: grey;
+}
+
+header
+{
+    padding-top: 3ch;
+}
+
+a {
+    color: lightblue;
+}
+
+.termbutton
+{
+    color: salmon;
+    border: 2px solid salmon;
+    padding: .3em;
+    min-width: 15ch;
+    text-align: center;
+    text-decoration: none;
+    margin: 1rem;
+}
+
+.termlynx
+{
+    color: gold;
+    padding: .3em;
+    min-width: 15ch;
+    text-align: center;
+    margin: 1rem;
+}
+
+.termli
+{
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+aside
+{
+    padding: 0.1rem 2rem;
+    margin: 0.5rem;
+    border-radius: 2rem;
+    border: 1px solid aliceblue;
+    color: black;
+}
+
+.aside0
+{
+    background-color: lightblue;
+}
+
+.aside1
+{
+    background-color: lightpink;
+}
+
+.aside2
+{
+    background-color: lightgreen;
+}
+
+
+.katex-html {
+  display: none;
+}
+
+.contactid
+{
+    color: lightblue;
+    margin: 1ch;
+    padding: 0.3rem;
+    border-radius: 0.3rem;
+}

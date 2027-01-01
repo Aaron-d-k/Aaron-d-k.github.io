@@ -2,10 +2,10 @@
 title: 'Exploring AI Model Diversity'
 date: 2026-03-05T01:47:23+05:30
 draft: false
+layout: 'blog-post'
 tags: ['All', 'AI', 'Cellular Automata', 'Technical']
+subtitle: 'Exploring the properties of the different types of models you can get from training.'
 ---
-
-> <span style="color: grey;">Exploring the properties of the different types of models you can get from training.</span>
 
 As a learning exercise, I trained a small model for a simple binary classification task based on cellular automata. The training data for this task can be easily generated using a simple program, yet the features are pretty noisy, which resembles ‘real’ data in a way. This makes it quite nice as a toy problem, and the results I found reveal the huge variety of models that can be found after training, even when using a constant set of hyperparameters.
 

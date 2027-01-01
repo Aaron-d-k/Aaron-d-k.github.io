@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="{{ site.Language.Locale }}" dir="{{ or site.Language.Direction `ltr` }}">
+
+<head>
+    {{ block "headextra" . }}{{ end }}
+
+  {{ partial "head.html" . }}
+</head>
+
+<body>
+  <div class="contentbody">
+
+    <header>
+      {{ block "header" . }}
+      <nav class="headernav">
+        <a class="headernavlink" href="{{ "/" | relURL}}">Home</a>
+        <a class="headernavlink" href="{{ "/blog" | relURL}}">Blog</a>
+        <a class="headernavlink" href="{{ "/contact" | relURL}}">Contact Me</a>
+      </nav>
+      {{ end }}
+    </header>
+
+    <hr />
+    <main>
+      {{ block "main" . }}{{ end }}
+    </main>
+    <hr />
+    <footer>
+      {{ partial "footer.html" . }}
+    </footer>
+  </div>
+
+</body>
+
+</html>

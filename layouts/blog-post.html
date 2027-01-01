@@ -1,0 +1,20 @@
+{{ define "main" }}
+    <h2 class="blogtitle">{{ .Title }}</h2>
+  {{ $dateMachine := .Date | time.Format "2006-01-02T15:04:05-07:00" }}
+  {{ $dateHuman := .Date | time.Format ":date_long" }}
+  <div class="timediv"><time datetime="{{ $dateMachine }}">{{ $dateHuman }}</time></div>
+   {{ with .Params.subtitle }}
+  <p class="subtitle">{{ . | safeHTML }}</p>
+  {{ end }}
+
+  {{ .Content }}
+
+{{ end }}
+
+{{ define "header" }}
+{{partial "blog-header.html" . }}
+{{ end }}
+
+{{ define "headextra" }}
+{{ partialCached "head/blog-css.html" . }}
+{{ end }}

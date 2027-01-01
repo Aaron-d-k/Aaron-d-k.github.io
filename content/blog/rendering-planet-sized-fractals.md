@@ -1,11 +1,11 @@
 +++
 title = 'Rendering a planet-Sized Mandelbulb fractal'
-date = 2026-12-29T15:04:02+05:30
+date = 2027-01-01T15:03:02+05:30
 draft = true
 tags = [ "All", "Fractals", "Technical"]
+layout = 'blog-post'
+subtitle = 'First published on <a href="https://pclub.in">pclub.in</a>'
 +++
-
-> <span style="color: gray;">First published on <a href="https://pclub.in">pclub.in</a></span>
 
 
 <style>
@@ -56,11 +56,10 @@ The answer is floating-point precision. Usually we can ignore the fact that numb
  
 >**What is FP32?**
 >![bits](https://upload.wikimedia.org/wikipedia/commons/d/d2/Float_example.svg)
-> <div style="text-align: center; color: #BBBBBB; font-size: 0.8em">Bit representation of FP32, By <a href="https://en.wikipedia.org/wiki/User:Fresheneesz" title="en:User:Fresheneesz">Fresheneesz</a>, CC BY-SA 3.0</div>
+> <div style="text-align: center; color: #666666; font-size: 0.8em">Bit representation of FP32, By <a href="https://en.wikipedia.org/wiki/User:Fresheneesz" title="en:User:Fresheneesz">Fresheneesz</a>, CC BY-SA 3.0</div>
 > FP32 (or f32) is the binary representation of scientific notation (but in base 2), where the mantissa is the actual digits of data, and the exponent is the power of two. This is a gross oversimplification, though: there is a lot of weird stuff like the elided mantissa bit, NaNs, signed zeroes, sub-normals and AAAAAAAAAHHH. Any person who tries to fully understand floating-point numbers eventually goes insane.
 
-
-Doing some back-of-the-envelope maths, at the 4000 km surface, the distance between two adjacent float representations is around\(2^{-23} \times 4000 \text{km} \approx 48 \text{cm}\). This is definitely not enough precision.
+Doing some back-of-the-envelope maths, at the 4000 km surface, the distance between two adjacent float representations is around \(2^{-23} \times 4000 \text{km} \approx 48 \text{cm}\). This is definitely not enough precision.
 
 Can’t we simply use higher precision? Nope. To understand why, one important thing to note is that all of our performance-critical rendering code runs on the GPU. For this, we write small shader programs that run in parallel across every pixel in the image. One important detail is that the GPU is optimised to run computations in fp32 (Actually, now in the age of AI, a lot of it is actually optimised to run in fp16, and now other ‘barely even a real’ formats like fp8 🤢 and bf16 are what is used). This means fp32 is usually a bit slower than fp16, and almost 10-100x faster than doubles (fp64). So using 64-bit floats in the shader is simply out of the question unless you have a P100 or something. So we are stuck.
 
@@ -98,8 +97,8 @@ There are still some important points to note. Many of these formulae tend to mi
 
 For rendering a 3D planet, the obvious choice of reference orbit start location is the player position. One issue that arises is that for points far away from the player, the SDF will still be inaccurate. But thankfully, since they are far away, those artefacts simply won't be visible to you.
 
->**Now we have a working raymarcher, surely?** (No.)
->There are still a few annoying things to iron out. One particularly memorable one was the rude fact that WGSL docs only force most trig functions on the GPU to have some absolute error. This means something like\(\sin\left (10^{-10} \right )\) could be off by several orders of magnitude. The fix for this is to simply use a low order Taylor approximation rather than hardware\(\sin\) if the arguments are small enough.
+> **Now we have a working raymarcher, surely?** (No.)
+> There are still a few annoying things to iron out. One particularly memorable one was the rude fact that WGSL docs only force most trig functions on the GPU to have some absolute error. This means something like $\sin\left (10^{-10} \right )$ could be off by several orders of magnitude. The fix for this is to simply use a low order Taylor approximation rather than hardware $\sin$ if the arguments are small enough.
 
 And voila! Now we DO have a lovely fractal landscape!
 ![perturbation_smooth_terrain](/images/r1wB4qel7l.webp)

@@ -1,0 +1,39 @@
+header
+{
+    font-family: system-ui, sans-serif;
+    text-align: center;
+    color: goldenrod;
+}
+
+img {
+  width: 100%;
+  height: auto;
+}
+
+.blogtitle
+{
+    color: gold;
+    text-decoration: none;
+    text-align: center;
+}
+
+.readmore
+{
+    color: salmon;
+    text-align: center;
+}
+
+
+.subtitle
+{
+    color: grey;
+    text-align: center;
+    margin-bottom: 3ch;
+}
+
+.timediv
+{
+    color: grey;
+    margin: -1ch 0;
+    text-align: right;
+}

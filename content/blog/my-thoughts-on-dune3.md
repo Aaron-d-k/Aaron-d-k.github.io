@@ -3,6 +3,7 @@ title = 'Some thoughts on Dune: Part 3'
 date = 2026-12-26T11:46:08+05:30
 draft = false
 tags = [ "All", "Random Stuff" ]
+layout = 'blog-post'
 +++
 
 I recently saw Dune 3. It was pretty good, and I would definitely recommend watching it if you haven’t already. As a piece of cinema, it was amazing IMO, especially Zimmer’s scores, but some of the changes to the plot made it feel much less satisfying. This got me thinking about how one would justify its plot. 
